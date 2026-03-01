@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FNAF Browser – Custom Night</title>
+<style>
+body {
+  background:black;
+  color:#0f0;
+  font-family:monospace;
+  text-align:center;
+}
+button,input {
+  font-size:18px;
+  margin:8px;
+}
+.hidden { display:none; }
+.panel {
+  border:1px solid #0f0;
+  padding:10px;
+  margin:10px;
+}
+#jumpscare {
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  background:red;
+  color:black;
+  font-size:40px;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MENU -->
+<div id="menu">
+  <h1>Five Nights – Browser Horror</h1>
+  <button onclick="startGame(1)">Night 1</button>
+  <button onclick="startGame(2)">Night 2</button>
+  <button onclick="startGame(3)">Night 3</button>
+  <button onclick="startGame(4)">Night 4</button>
+  <button onclick="startGame(5)">Night 5</button>
+  <button onclick="openCustom()">Custom Night</button>
+</div>
+
+<!-- CUSTOM NIGHT -->
+<div id="custom" class="hidden">
+  <h2>Custom Night</h2>
+
+  <p>Freddy AI: <span id="fVal">10</span></p>
+  <input type="range" min="0" max="20" value="10" id="freddyAI"
+         oninput="fVal.innerText=this.value">
+
+  <p>Bonnie AI: <span id="bVal">10</span></p>
+  <input type="range" min="0" max="20" value="10" id="bonnieAI"
+         oninput="bVal.innerText=this.value">
+
+  <br>
+  <button onclick="startCustom()">Start Custom Night</button>
+  <button onclick="backToMenu()">Back</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+  <h2 id="nightText"></h2>
+  <p id="time">12:00 AM</p>
+  <p id="power">Power: 100%</p>
+
+  <div id="office" class="panel">
+    <p>👁️ Office</p>
+    <p>Left Door: <span id="ld">OPEN</span></p>
+    <p>Right Door: <span id="rd">OPEN</span></p>
+
+    <button onclick="toggleLeft()">Left Door</button>
+    <button onclick="toggleRight()">Right Door</button>
+    <button onclick="openCams()">Cameras</button>
+  </div>
+
+  <div id="cams" class="panel hidden">
+    <p>📷 Cameras</p>
+    <p>Freddy: <span id="camF"></span></p>
+    <p>Bonnie: <span id="camB"></span></p>
+    <button onclick="closeCams()">Close Cameras</button>
+  </div>
+</div>
+
+<div id="jumpscare">💀 JUMPSCARE 💀</div>
+
+<script>
+let hour, power;
+let leftDoor, rightDoor;
+let freddy, bonnie;
+let fAI = 10, bAI = 10;
+let nightName = "";
+
+const locs = ["Stage","Hall","Door","Office"];
+
+function startGame(n){
+  fAI = 5 + n*2;
+  bAI = 5 + n*2;
+  nightName = "Night " + n;
+  start();
+}
+
+function openCustom(){
+  menu.style.display="none";
+  custom.classList.remove("hidden");
+}
+
+function backToMenu(){
+  custom.classList.add("hidden");
+  menu.style.display="block";
+}
+
+function startCustom(){
+  fAI = parseInt(freddyAI.value);
+  bAI = parseInt(bonnieAI.value);
+  nightName = "Custom Night";
+  start();
+}
+
+function start(){
+  hour = 12;
+  power = 100;
+  leftDoor = false;
+  rightDoor = false;
+  freddy = 0;
+  bonnie = 0;
+
+  menu.style.display="none";
+  custom.classList.add("hidden");
+  game.classList.remove("hidden");
+  nightText.innerText = nightName;
+
+  setInterval(updateTime,15000);
+  setInterval(moveAI,3000);
+  setInterval(drainPower,3000);
+}
+
+function updateTime(){
+  hour++;
+  if(hour === 6){
+    alert("🌅 YOU SURVIVED!");
+    location.reload();
+  }
+  time.innerText = hour + ":00 AM";
+}
+
+function moveAI(){
+  if(Math.random() < fAI/25 && freddy < 3) freddy++;
+  if(Math.random() < bAI/25 && bonnie < 3) bonnie++;
+
+  if(freddy === 3 && !rightDoor) kill();
+  if(bonnie === 3 && !leftDoor) kill();
+}
+
+function drainPower(){
+  let drain = 1 + Math.floor((fAI + bAI)/10);
+  if(leftDoor) drain++;
+  if(rightDoor) drain++;
+  power -= drain;
+  if(power <= 0) kill();
+  powerEl.innerText = "Power: " + power + "%";
+}
+
+function kill(){
+  jumpscare.style.display="flex";
+  setTimeout(()=>location.reload(),2000);
+}
+
+function toggleLeft(){
+  leftDoor = !leftDoor;
+  ld.innerText = leftDoor?"CLOSED":"OPEN";
+}
+function toggleRight(){
+  rightDoor = !rightDoor;
+  rd.innerText = rightDoor?"CLOSED":"OPEN";
+}
+function openCams(){
+  office.classList.add("hidden");
+  cams.classList.remove("hidden");
+  camF.innerText = locs[freddy];
+  camB.innerText = locs[bonnie];
+}
+function closeCams(){
+  cams.classList.add("hidden");
+  office.classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
